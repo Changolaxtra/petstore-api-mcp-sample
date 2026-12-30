@@ -7,7 +7,7 @@ async function bootstrap(): Promise<void> {
   // see packages/mcp/CLAUDE.md. Streamable HTTP at /mcp is what MCP
   // Inspector, Claude, and other MCP-compatible agents connect to.
   await createHTTPServer({
-    name: 'petstore-mcp',
+    name: 'Pet Store MCP Server',
     version: '0.1.0',
     port: env.PORT,
     cors: true,
