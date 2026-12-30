@@ -25,6 +25,15 @@ async function captureStructuredError(promise: Promise<unknown>): Promise<Struct
   throw new Error('Expected the store tool call to reject, but it resolved.');
 }
 
+async function capturePlainError(promise: Promise<unknown>): Promise<Error> {
+  try {
+    await promise;
+  } catch (error) {
+    return error as Error;
+  }
+  throw new Error('Expected the call to reject, but it resolved.');
+}
+
 // A single MockAdapter is shared across every describe block below: each
 // `new MockAdapter(apiClient)` call replaces the axios instance's active
 // adapter, so creating one per describe would orphan every earlier mock
@@ -63,6 +72,73 @@ describe('StoreService.get_inventory', () => {
     expect(body.content.errorCategory).toBe('transient');
     expect(body.content.isRetryable).toBe(true);
     expect(body.content.message).toMatch(/Could not reach the Pet Store API/);
+  });
+});
+
+describe('StoreService.inventory_health_check', () => {
+  it('reports every status healthy when all counts are above the low-stock threshold', async () => {
+    mock.onGet('/store/inventory').reply(200, { available: 12, pending: 8, sold: 20 });
+
+    const result = await service.inventory_health_check();
+    const text = result.messages[0].content.text;
+
+    expect(text).toContain('available: 12');
+    expect(text).toContain('pending: 8');
+    expect(text).toContain('sold: 20');
+    expect(text).toMatch(/healthy/i);
+    expect(text).not.toMatch(/low stock warning/i);
+  });
+
+  it('flags a status whose count sits exactly at the low-stock threshold', async () => {
+    mock.onGet('/store/inventory').reply(200, { available: 5, pending: 8, sold: 20 });
+
+    const result = await service.inventory_health_check();
+    const text = result.messages[0].content.text;
+
+    expect(text).toContain(
+      'Low stock warning: available is at or below the low-stock threshold of 5.',
+    );
+  });
+
+  it('flags every status when inventory is entirely empty', async () => {
+    mock.onGet('/store/inventory').reply(200, { available: 0, pending: 0, sold: 0 });
+
+    const result = await service.inventory_health_check();
+    const text = result.messages[0].content.text;
+
+    expect(text).toMatch(/low stock warning/i);
+    expect(text).toContain('available');
+    expect(text).toContain('pending');
+    expect(text).toContain('sold');
+  });
+
+  it('rejects with a plain, clear error (not a JSON-structured body) on a transient failure', async () => {
+    mock.onGet('/store/inventory').reply(500, { statusCode: 500, message: 'Unexpected error' });
+
+    const error = await capturePlainError(service.inventory_health_check());
+
+    expect(error.message).toMatch(/The Pet Store API failed to process the request/);
+    expect(() => JSON.parse(error.message)).toThrow();
+  });
+});
+
+describe('StoreService.inventory_snapshot', () => {
+  it('returns the same status-to-count map get_inventory would return', async () => {
+    const inventory = { available: 3, pending: 0, sold: 7 };
+    mock.onGet('/store/inventory').reply(200, inventory);
+
+    const result = await service.inventory_snapshot();
+
+    expect(result).toEqual(inventory);
+  });
+
+  it('rejects with a plain, clear error (not a JSON-structured body) on a transient failure', async () => {
+    mock.onGet('/store/inventory').networkError();
+
+    const error = await capturePlainError(service.inventory_snapshot());
+
+    expect(error.message).toMatch(/Could not reach the Pet Store API/);
+    expect(() => JSON.parse(error.message)).toThrow();
   });
 });
 

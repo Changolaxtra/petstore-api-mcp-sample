@@ -14,18 +14,10 @@ Tracks the MCP primitives (`packages/mcp`) proposed on top of the Petstore API's
 - [x] **Tool: `place_order`** — Store — `POST /store/order` — place an order for a pet — spec `007-mcp-store-tools`
 - [x] **Tool: `get_order_by_id`** — Store — `GET /store/order/{orderId}` — fetch a single order by id — spec `007-mcp-store-tools`
 - [x] **Tool: `delete_order`** — Store — `DELETE /store/order/{orderId}` — cancel/delete an order by id — spec `007-mcp-store-tools`
+- [x] **Prompt: `inventory_health_check`** — drives `get_inventory` and guides the agent to flag low-stock statuses and summarize stock health — spec `008-mcp-prompts-resources`
+- [x] **Resource: `inventory-snapshot`** — read-only `application/json` view of `GET /store/inventory`, attachable as context without an explicit tool call — spec `008-mcp-prompts-resources`
+- [x] **Resource: `pet-status-values`** — static enum reference (`available`, `pending`, `sold`) for grounding validation/UI without guessing — spec `008-mcp-prompts-resources`
 
-## Backlog
-
-### Prompts
-
-- [ ] **Prompt: `inventory_health_check`** — drives `get_inventory` and guides the agent to flag low-stock statuses and summarize stock health
-- [ ] **Prompt: `customer_account_summary`** — drives `get_user_by_name` combined with known order lookups to produce a support-style account summary
-
-### Resources
-
-- [ ] **Resource: `inventory-snapshot`** — read-only `application/json` view of `GET /store/inventory`, attachable as context without an explicit tool call
-- [ ] **Resource: `pet-status-values`** — static enum reference (`available`, `pending`, `sold`) for grounding validation/UI without guessing
 
 ## In Progress
 

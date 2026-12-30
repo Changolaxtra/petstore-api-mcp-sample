@@ -1,4 +1,4 @@
-import { Tool } from '@leanmcp/core';
+import { Resource, Tool } from '@leanmcp/core';
 import { apiClient } from '../http/api-client';
 import { throwApiCallError } from '../http/error-mapper';
 import { throwStructuredError } from '../http/tool-error';
@@ -25,6 +25,10 @@ interface DeletePetResult {
 // the array directly.
 interface FindPetsResult {
   pets: Pet[];
+}
+
+interface PetStatusValuesResult {
+  values: readonly string[];
 }
 
 function describeAttempt(input: CreatePetInput): string {
@@ -316,5 +320,14 @@ export class PetService {
     } catch (error) {
       throwApiCallError(error, attemptedQuery, 'pet');
     }
+  }
+
+  @Resource({
+    description: 'Static reference list of the valid Pet Store pet status values.',
+    mimeType: 'application/json',
+    uri: 'petstore://pet-status-values',
+  })
+  pet_status_values(): PetStatusValuesResult {
+    return { values: KNOWN_PET_STATUSES };
   }
 }

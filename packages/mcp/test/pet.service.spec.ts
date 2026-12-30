@@ -379,3 +379,20 @@ describe('PetService.delete_pet', () => {
     expect(body.content.errorCategory).toBe('not_found');
   });
 });
+
+describe('PetService.pet_status_values', () => {
+  it('returns exactly the three known pet status values', () => {
+    const result = service.pet_status_values();
+
+    expect(result).toEqual({ values: ['available', 'pending', 'sold'] });
+  });
+
+  it('returns an identical result across repeated calls, with no network call made', () => {
+    const first = service.pet_status_values();
+    const second = service.pet_status_values();
+
+    expect(second).toEqual(first);
+    expect(mock.history.get).toHaveLength(0);
+    expect(mock.history.post).toHaveLength(0);
+  });
+});

@@ -1,6 +1,6 @@
-import { Tool } from '@leanmcp/core';
+import { Prompt, Resource, Tool } from '@leanmcp/core';
 import { apiClient } from '../http/api-client';
-import { throwApiCallError } from '../http/error-mapper';
+import { throwApiCallError, throwPlainApiError } from '../http/error-mapper';
 import { throwStructuredError } from '../http/tool-error';
 import { DeleteOrderInput } from './dto/delete-order.input';
 import { GetOrderByIdInput } from './dto/get-order-by-id.input';
@@ -12,9 +12,46 @@ type Inventory = Record<string, number>;
 
 const KNOWN_ORDER_STATUSES = ['placed', 'approved', 'delivered'] as const;
 
+// A status at or below this count is flagged "low" by inventory_health_check
+// (spec.md Assumptions: a default, non-configurable threshold for this demo-
+// scale catalog).
+const LOW_STOCK_THRESHOLD = 5;
+
 interface DeleteOrderResult {
   orderId: number;
   deleted: true;
+}
+
+interface PromptTextResult {
+  messages: Array<{
+    role: 'user';
+    content: { type: 'text'; text: string };
+  }>;
+}
+
+/**
+ * Raw fetch of current inventory, shared by get_inventory,
+ * inventory_health_check, and inventory_snapshot so all three read the exact
+ * same live data path. Rethrows the raw Axios error — each caller maps it
+ * through its own error-reporting convention (data-model.md of
+ * 008-mcp-prompts-resources).
+ */
+async function fetchInventory(): Promise<Inventory> {
+  const response = await apiClient.get<Inventory>('/store/inventory');
+  return response.data;
+}
+
+function buildStockHealthMessage(inventory: Inventory): string {
+  const entries = Object.entries(inventory);
+  const lines = entries.map(([status, count]) => `${status}: ${count}`);
+  const lowStatuses = entries
+    .filter(([, count]) => count <= LOW_STOCK_THRESHOLD)
+    .map(([status]) => status);
+  const verdict =
+    lowStatuses.length === 0
+      ? 'Stock levels are healthy across all statuses.'
+      : `Low stock warning: ${lowStatuses.join(', ')} ${lowStatuses.length === 1 ? 'is' : 'are'} at or below the low-stock threshold of ${LOW_STOCK_THRESHOLD}.`;
+  return `Current Pet Store inventory by status:\n${lines.join('\n')}\n\n${verdict}`;
 }
 
 function describePlaceOrderAttempt(input: PlaceOrderInput): string {
@@ -99,10 +136,48 @@ export class StoreService {
     const attemptedQuery = 'get_inventory()';
 
     try {
-      const response = await apiClient.get<Inventory>('/store/inventory');
-      return response.data;
+      return await fetchInventory();
     } catch (error) {
       throwApiCallError(error, attemptedQuery, 'inventory');
+    }
+  }
+
+  @Prompt({
+    description:
+      'Reports current Pet Store inventory levels by status and flags any status running low on stock.',
+  })
+  async inventory_health_check(): Promise<PromptTextResult> {
+    let inventory: Inventory;
+    try {
+      inventory = await fetchInventory();
+    } catch (error) {
+      throwPlainApiError(error, 'inventory');
+    }
+
+    return {
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: buildStockHealthMessage(inventory),
+          },
+        },
+      ],
+    };
+  }
+
+  @Resource({
+    description:
+      'Read-only snapshot of current Pet Store inventory counts by status, equivalent to the get_inventory tool output.',
+    mimeType: 'application/json',
+    uri: 'petstore://inventory-snapshot',
+  })
+  async inventory_snapshot(): Promise<Inventory> {
+    try {
+      return await fetchInventory();
+    } catch (error) {
+      throwPlainApiError(error, 'inventory');
     }
   }
 
