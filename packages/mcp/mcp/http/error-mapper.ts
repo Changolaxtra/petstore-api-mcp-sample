@@ -26,8 +26,19 @@ function extractMessage(data: unknown): string | undefined {
  * surfaces a raw Axios exception/stack trace to the calling agent
  * (packages/mcp/CLAUDE.md), and the agent still gets errorCategory/
  * isRetryable/attempted_query alongside a human-readable message.
+ *
+ * `resourceLabel` names the kind of resource the caller was addressing
+ * (e.g. "pet", "order", or "resource" when a 404 could mean a different
+ * entity than the one the tool itself represents, such as place_order's
+ * referenced pet) — it only affects the `not_found`/`permanent` message
+ * text, not the errorCategory itself (data-model.md's ErrorCategory table,
+ * research.md §4).
  */
-export function throwApiCallError(error: unknown, attemptedQuery: string): never {
+export function throwApiCallError(
+  error: unknown,
+  attemptedQuery: string,
+  resourceLabel: string,
+): never {
   if (isAxiosError(error)) {
     const axiosError = error as AxiosError;
     if (axiosError.response) {
@@ -45,7 +56,7 @@ export function throwApiCallError(error: unknown, attemptedQuery: string): never
         throwStructuredError({
           errorCategory: 'not_found',
           isRetryable: false,
-          message: `The requested pet could not be found. Detail: ${detail}`,
+          message: `The requested ${resourceLabel} could not be found. Detail: ${detail}`,
           attempted_query: attemptedQuery,
           partial_results: null,
         });
@@ -72,7 +83,7 @@ export function throwApiCallError(error: unknown, attemptedQuery: string): never
     message:
       error instanceof Error
         ? error.message
-        : 'An unexpected error occurred while creating the pet.',
+        : `An unexpected error occurred while handling this ${resourceLabel} request.`,
     attempted_query: attemptedQuery,
     partial_results: null,
   });

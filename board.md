@@ -10,15 +10,12 @@ Tracks the MCP primitives (`packages/mcp`) proposed on top of the Petstore API's
 - [x] **Tool: `find_pets_by_status`** — Pet — `GET /pet/findByStatus` — list pets filtered by `available`/`pending`/`sold` — spec `006-mcp-pet-tools`
 - [x] **Tool: `find_pets_by_tags`** — Pet — `GET /pet/findByTags` — list pets filtered by tag(s) — spec `006-mcp-pet-tools`
 - [x] **Tool: `delete_pet`** — Pet — `DELETE /pet/{petId}` — remove a pet by id — spec `006-mcp-pet-tools`
+- [x] **Tool: `get_inventory`** — Store — `GET /store/inventory` — pet counts grouped by status — spec `007-mcp-store-tools`
+- [x] **Tool: `place_order`** — Store — `POST /store/order` — place an order for a pet — spec `007-mcp-store-tools`
+- [x] **Tool: `get_order_by_id`** — Store — `GET /store/order/{orderId}` — fetch a single order by id — spec `007-mcp-store-tools`
+- [x] **Tool: `delete_order`** — Store — `DELETE /store/order/{orderId}` — cancel/delete an order by id — spec `007-mcp-store-tools`
 
 ## Backlog
-
-### Tools — Store (`mcp/store` — `StoreService`)
-
-- [ ] **Tool: `get_inventory`** — `GET /store/inventory` — pet counts grouped by status
-- [ ] **Tool: `place_order`** — `POST /store/order` — place an order for a pet
-- [ ] **Tool: `get_order_by_id`** — `GET /store/order/{orderId}` — fetch a single order by id
-- [ ] **Tool: `delete_order`** — `DELETE /store/order/{orderId}` — cancel/delete an order by id
 
 ### Prompts
 

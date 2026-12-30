@@ -220,7 +220,7 @@ export class PetService {
       });
       return response.data;
     } catch (error) {
-      throwApiCallError(error, attemptedQuery);
+      throwApiCallError(error, attemptedQuery, 'pet');
     }
   }
 
@@ -244,7 +244,7 @@ export class PetService {
       });
       return response.data;
     } catch (error) {
-      throwApiCallError(error, attemptedQuery);
+      throwApiCallError(error, attemptedQuery, 'pet');
     }
   }
 
@@ -260,7 +260,7 @@ export class PetService {
       const response = await apiClient.get<Pet>(`/pet/${input.petId}`);
       return response.data;
     } catch (error) {
-      throwApiCallError(error, attemptedQuery);
+      throwApiCallError(error, attemptedQuery, 'pet');
     }
   }
 
@@ -279,7 +279,7 @@ export class PetService {
       });
       return { pets: response.data };
     } catch (error) {
-      throwApiCallError(error, attemptedQuery);
+      throwApiCallError(error, attemptedQuery, 'pet');
     }
   }
 
@@ -297,7 +297,7 @@ export class PetService {
       });
       return { pets: response.data };
     } catch (error) {
-      throwApiCallError(error, attemptedQuery);
+      throwApiCallError(error, attemptedQuery, 'pet');
     }
   }
 
@@ -314,7 +314,7 @@ export class PetService {
       await apiClient.delete(`/pet/${input.petId}`);
       return { petId: input.petId, deleted: true };
     } catch (error) {
-      throwApiCallError(error, attemptedQuery);
+      throwApiCallError(error, attemptedQuery, 'pet');
     }
   }
 }
