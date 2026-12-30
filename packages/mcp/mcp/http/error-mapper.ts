@@ -41,6 +41,15 @@ export function throwApiCallError(error: unknown, attemptedQuery: string): never
           partial_results: null,
         });
       }
+      if (axiosError.response.status === 404) {
+        throwStructuredError({
+          errorCategory: 'not_found',
+          isRetryable: false,
+          message: `The requested pet could not be found. Detail: ${detail}`,
+          attempted_query: attemptedQuery,
+          partial_results: null,
+        });
+      }
       throwStructuredError({
         errorCategory: 'validation',
         isRetryable: false,

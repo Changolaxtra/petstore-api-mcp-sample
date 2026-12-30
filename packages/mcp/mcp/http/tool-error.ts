@@ -1,4 +1,4 @@
-export type ErrorCategory = 'validation' | 'transient' | 'permanent';
+export type ErrorCategory = 'validation' | 'not_found' | 'transient' | 'permanent';
 
 export interface ToolErrorContent {
   errorCategory: ErrorCategory;

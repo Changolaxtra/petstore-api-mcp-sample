@@ -1,4 +1,5 @@
-import { Optional, SchemaConstraint } from '@leanmcp/core';
+import { Optional } from '@leanmcp/core';
+import { schema } from './json-schema';
 
 export interface CreatePetCategoryInput {
   name: string;
@@ -9,21 +10,6 @@ export interface CreatePetTagInput {
 }
 
 export type CreatePetStatus = 'available' | 'pending' | 'sold';
-
-/**
- * @SchemaConstraint only types minLength/maxLength/minimum/maximum/pattern/
- * enum/description/default/type in its public signature, but the decorator
- * merges whatever object it's given into the generated JSON Schema — so
- * `items`/`properties` below are deliberately passed through a cast rather
- * than left to runtime type inference, which only reads the real .ts source
- * (absent from the compiled Docker image) and otherwise degrades array/
- * object fields to untyped generics.
- */
-type JsonSchemaConstraint = Parameters<typeof SchemaConstraint>[0] & Record<string, unknown>;
-
-function schema(constraints: JsonSchemaConstraint): PropertyDecorator {
-  return SchemaConstraint(constraints as Parameters<typeof SchemaConstraint>[0]);
-}
 
 export class CreatePetInput {
   @schema({

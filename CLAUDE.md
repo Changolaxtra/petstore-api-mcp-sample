@@ -30,7 +30,7 @@ Each package has its own `CLAUDE.md` with stack-specific conventions — read it
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/005-mcp-create-pet-tool/plan.md
+at specs/006-mcp-pet-tools/plan.md
 <!-- SPECKIT END -->
 
 ## Spec-driven development (Spec Kit)
